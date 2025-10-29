@@ -1,0 +1,66 @@
+services:
+  app:
+    build:
+      context: ./docker/php
+      dockerfile: Dockerfile
+    container_name: innoscripta_app
+    working_dir: /var/www
+    volumes:
+      - ./:/var/www
+    networks:
+      - innoscripta
+
+  nginx:
+    image: nginx:alpine
+    container_name: innoscripta_nginx
+    restart: unless-stopped
+    ports:
+      - "8081:80"
+    volumes:
+      - ./:/var/www
+      - ./docker/nginx/conf.d:/etc/nginx/conf.d
+    networks:
+      - innoscripta
+
+  db:
+    image: mariadb:11.8
+    container_name: innoscripta_mysql
+    restart: unless-stopped
+    ports:
+      - "3307:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: innoscripta
+      MYSQL_USER: innoscripta
+      MYSQL_PASSWORD: innoscripta
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - innoscripta
+
+  redis:
+    image: redis:alpine
+    container_name: innoscripta_redis
+    restart: unless-stopped
+    ports:
+      - "6377:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - innoscripta
+
+  composer:
+    image: composer:latest
+    container_name: innoscripta_composer
+    working_dir: /var/www
+    volumes:
+      - ./:/var/www
+    networks:
+      - innoscripta
+
+networks:
+  innoscripta:
+
+volumes:
+  mysql_data:
+  redis_data:
